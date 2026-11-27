@@ -88,6 +88,20 @@ GPU 环境再执行实际的 CUDA 卷积。CPU 环境应显示 `CUDA build None`
 python -c "import torch; assert torch.cuda.is_available(); x=torch.ones(1,1,5,5,device='cuda'); y=torch.nn.functional.conv2d(x,torch.ones(1,1,3,3,device='cuda')); torch.cuda.synchronize(); assert y.sum().item()==81; print(torch.cuda.get_device_name(0), torch.cuda.get_device_capability(0), torch.cuda.get_arch_list(), 'cuDNN', torch.backends.cudnn.version())"
 ```
 
+## 从本地原始数据生成一份噪声数据
+
+在已激活 `npc-repro` 的代码根目录执行以下命令。以本地已有的 `../DATASETS/cifar-10-batches-py/` 为例。
+
+```bash
+python prepare_data.py --dataset CIFAR10 --data_dir ../DATASETS/ --noise_type sym --noisy_ratio 0.2
+```
+
+输出 `../DATASETS/CIFAR10_20.0_sym.pk`。脚本以固定的数据种子 0 生成标签，每次只处理指定的数据集和噪声设置，已有同名文件时直接复用。三条训练入口继续使用 `--data_dir ../DATASETS/ --dataset CIFAR10 --noise_type sym --noisy_ratio 0.2`。
+
+支持原始 CIFAR-10、MNIST 和 Fashion-MNIST（`FMNIST`），以及 `sym`、`asym`、`clean`。数据需预先按 torchvision 目录结构放置，脚本全程离线。干净数据使用 `--noise_type clean`，并省略比例或传 `--noisy_ratio 0`。实例依赖噪声 `idn`、`idnx` 需按上游对应流程分别准备。
+
+如需将 `.pk` 写到单独的缓存目录，给准备命令传 `--output_dir /path/to/cache`，并将三个训练入口的 `--data_dir` 同时改成 `/path/to/cache/`。
+
 ## 从激活环境到运行四阶段
 
 Windows PowerShell（GPU）。把 `--gpu 0` 改为 `--gpu -1` 可走 CPU。`--run-dir` 必须是新目录。
