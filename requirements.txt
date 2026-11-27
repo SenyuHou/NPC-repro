@@ -1,0 +1,8 @@
+# Original NPC numerical / plotting versions, plus the Pillow dependency of torchvision.
+# PyTorch and torchvision builds are selected separately in environment.yml / ENV_SETUP_GUIDE.md.
+numpy==1.19.5
+scipy==1.7.3
+scikit-learn==1.0.2
+matplotlib==3.5.1
+Pillow==9.5.0
+tqdm==4.62.3

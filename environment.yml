@@ -1,0 +1,12 @@
+name: npc-repro
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.8.20
+  - pip=24.3.1
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu111
+      - torch==1.9.0+cu111
+      - torchvision==0.10.0+cu111
+      - -r requirements.txt
