@@ -8,6 +8,7 @@ import os
 
 from util.dataloader import load_dataset
 from util.utils import plot_, save_data
+from library.util.progress import progress
 
 class DummyScheduler(optim.lr_scheduler._LRScheduler):
     def get_lr(self):
@@ -120,7 +121,7 @@ class MLC_star:
     def update_model(self):
         self.net.train()
         epoch_loss, epoch_class_accuracy, epoch_label_accuracy = 0, 0, 0
-        for index, images, classes, _ in self.trainloader:
+        for index, images, classes, _ in progress(self.trainloader, 'Train'):
             index_meta, image_meta, class_meta, _ = next(self.metaloader)
 
             image_meta, class_meta = image_meta.to(self.device), class_meta.to(self.device)
@@ -196,7 +197,7 @@ class MLC_star:
         # calculate test accuracy
         self.net.eval()
         epoch_class_accuracy = 0
-        for index, images, classes, _ in self.testloader:
+        for index, images, classes, _ in progress(self.testloader, 'Test'):
             images = images.to(self.device)
             classes = classes.to(self.device)
             _, outputs = self.net(images)

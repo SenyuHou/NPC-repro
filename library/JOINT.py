@@ -12,6 +12,7 @@ import os
 
 from util.dataloader import load_dataset
 from util.utils import plot_, save_data
+from library.util.progress import progress
 
 class Joint:
     def __init__(self, args):
@@ -41,7 +42,7 @@ class Joint:
 
     def generate_label(self):
         self.soft_label = torch.zeros(self.len_train, self.n_classes)
-        for index, _, _, labels in self.trainloader:
+        for index, _, _, labels in progress(self.trainloader, 'Train'):
             self.soft_label[index] = torch.zeros(len(index), self.n_classes).scatter(1, labels.view(-1, 1), 1.0)
         return
 
@@ -58,7 +59,7 @@ class Joint:
     def update_1st_phase(self):
         self.net.train()
         epoch_loss, epoch_class_accuracy, epoch_label_accuracy = 0, 0, 0
-        for index, images, classes, label in self.trainloader:
+        for index, images, classes, label in progress(self.trainloader, 'Train'):
             images = images.to(self.device)
             labels = self.soft_label[index].to(self.device)
             _, outputs = self.net(images)
@@ -78,7 +79,7 @@ class Joint:
 
     def label_update(self):
         self.net.eval()
-        for index,images, _, _ in self.trainloader:
+        for index,images, _, _ in progress(self.trainloader, 'Train'):
             images = images.to(self.device)
             _, outputs = self.net(images)
             soft_label = F.softmax(outputs, dim=1)
@@ -100,7 +101,7 @@ class Joint:
     def update_2nd_phase(self):
         self.net.train()
         epoch_loss, epoch_class_accuracy, epoch_label_accuracy = 0, 0, 0
-        for index, images, classes, label in self.trainloader:
+        for index, images, classes, label in progress(self.trainloader, 'Train'):
             images = images.to(self.device)
             labels = self.soft_label[index].to(self.device)
             _, outputs = self.net(images)
@@ -122,7 +123,7 @@ class Joint:
         # calculate test accuracy
         self.net.eval()
         epoch_class_accuracy = 0
-        for index, images, classes, _ in self.testloader:
+        for index, images, classes, _ in progress(self.testloader, 'Test'):
             images = images.to(self.device)
             _, outputs = self.net(images)
             # accuracy

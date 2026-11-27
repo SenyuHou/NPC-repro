@@ -13,6 +13,7 @@ import scipy
 from network import *
 import lib_causalnl.models as models
 from util.dataloader import load_dataset
+from library.util.progress import progress
 
 class ROG:
     def __init__(self, args):
@@ -235,7 +236,8 @@ class ROG:
 
             print('This is ',epoch, '-th epoch!')
 
-            for data_index in range(int(np.floor(total_num_data / batch_size))):
+            batches = range(int(np.floor(total_num_data / batch_size)))
+            for data_index in progress(batches, 'ROG train weights'):
                 index = shuffler_idx[total: total + batch_size]
                 target = torch.index_select(total_val_label, 0, index).cuda()
                 target = Variable(target)
@@ -304,7 +306,7 @@ class ROG:
         else:
             total_test_data, total_test_label = torch.zeros(self.len_test, 3, 224, 224), torch.zeros(self.len_test).long()
 
-        for index, images, _, labels in self.trainloader:
+        for index, images, _, labels in progress(self.trainloader, 'Train'):
             images = images.to(self.device)
             if self.args.class_method == 'causalNL':
                 _, _, _, _, feature, output, _ = self.net(images)
@@ -315,7 +317,7 @@ class ROG:
             train_data_list[1][index] = output.cpu().detach()
             train_label_list[index] = labels
 
-        for index, images, _, labels in self.validloader:
+        for index, images, _, labels in progress(self.validloader, 'Validate'):
             images = images.to(self.device)
             if self.args.class_method == 'causalNL':
                 _, _, _, _, feature, output, _ = self.net(images)
@@ -326,7 +328,7 @@ class ROG:
             test_val_data_list[1][index] = output.cpu().detach()
             test_val_label_list[index] = labels
 
-        for index, images, classes, _ in self.testloader:
+        for index, images, classes, _ in progress(self.testloader, 'Test'):
             total_test_data[index] = images.cpu().detach()
             total_test_label[index] = classes
 

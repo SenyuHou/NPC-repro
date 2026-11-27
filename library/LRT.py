@@ -14,6 +14,7 @@ import math
 
 from util.dataloader import load_dataset
 from util.utils import plot_, save_data
+from library.util.progress import progress
 
 class LRT:
     def __init__(self, args):
@@ -74,7 +75,7 @@ class LRT:
             self.soft_label = torch.zeros(self.len_train,self.n_classes).to(self.device)
         elif cur_epoch >= 24:
             eps = 1e-2
-            for index, images, _, _  in self.trainloader:
+            for index, images, _, _  in progress(self.trainloader, 'Train'):
                 images = images.to(self.device)
                 _, outputs = self.net(images)
                 _, pseudo = torch.max(outputs, dim=1)
@@ -88,7 +89,7 @@ class LRT:
     def update_model(self, cur_epoch):
         self.net.train()
         epoch_loss, epoch_class_accuracy, epoch_label_accuracy = 0, 0, 0
-        for index, images, classes, labels in self.trainloader:
+        for index, images, classes, labels in progress(self.trainloader, 'Train'):
             images = images.to(self.device)
             labels = labels.to(self.device)
             _, outputs = self.net(images)
@@ -117,7 +118,7 @@ class LRT:
         # calculate test accuracy
         self.net.eval()
         epoch_class_accuracy = 0
-        for index, images, classes, _ in self.testloader:
+        for index, images, classes, _ in progress(self.testloader, 'Test'):
             images = images.to(self.device)
             classes = classes.to(self.device)
             _, outputs = self.net(images)

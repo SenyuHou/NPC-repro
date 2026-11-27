@@ -121,7 +121,7 @@ set -o pipefail
 python -u repro/smoke.py --dataset-root /path/to/DATASETS --run-dir repro/runs/cifar10-linux --gpu 0 2>&1 | tee cifar10-linux.log
 ```
 
-脚本准备 `data/CIFAR10_20.0_sym.pk` 并设置两个旧式模块搜索路径 `library`、`library/util`。该设置兼容项目中的 `from network`、`from util` 和 `from dataloader`。测试将 DataLoader worker 数设为 0，并限制 CPU 线程，避免 Windows 为小数据反复启动多个 worker。正式运行可沿用默认 worker 数和 epoch。脚本在运行目录按顺序执行如下命令；`<NPC_ROOT>` 是代码根目录，`<GPU>` 是传入的 GPU 编号或 `-1`。
+脚本准备 `data/CIFAR10_20.0_sym.pk` 并设置两个旧式模块搜索路径 `library`、`library/util`。该设置兼容项目中的 `from network`、`from util` 和 `from dataloader`。测试将 DataLoader worker 数设为 0，并限制 CPU 线程，避免 Windows 为小数据反复启动多个 worker。正式运行可沿用默认 epoch 和下文的 worker 配置。脚本在运行目录按顺序执行如下命令；`<NPC_ROOT>` 是代码根目录，`<GPU>` 是传入的 GPU 编号或 `-1`。
 
 ```text
 python -u <NPC_ROOT>/train_classifier.py --dataset CIFAR10 --noise_type sym --noisy_ratio 0.2 --class_method no_stop --seed 0 --data_dir data/ --classifier_epochs 1 --batch_size 32 --set_gpu <GPU>
@@ -130,6 +130,14 @@ python -u <NPC_ROOT>/main_npc.py --dataset CIFAR10 --noise_type sym --noisy_rati
 ```
 
 `--data_dir` 的末尾 `/` 供官方数据加载器拼接文件名。三个入口的 `--classifier_epochs` 必须一致，检查点目录名含该值。官方 `main_npc.py` 在保存 CVAE 权重后重新载入分类器和 CVAE，并在同一进程执行测试校正。
+
+## 训练进度与 Linux DataLoader
+
+直接在交互终端运行三个训练入口时，tqdm 显示分类器训练、验证、测试、预测保存、KNN 特征提取、CVAE 训练和校正测试的批次进度。每次数据遍历结束后会清除进度条，原有的 epoch、损失和准确率继续按行输出。KNN 的单次 scikit-learn 调用期间显示阶段文字。
+
+进度条默认只在标准错误连接终端时显示。`2>&1 | tee` 等合并重定向和冒烟脚本的阶段日志默认使用普通文本。可在命令前设置 `NPC_PROGRESS=0` 关闭进度条，或设 `NPC_PROGRESS=1` 强制显示。
+
+Linux 默认 `NPC_NUM_WORKERS=0`，由主进程加载数据，避免 PyTorch 1.9 在 `fork` 子进程中重复重建 Caffe2 CPU 线程池。显式设置正数时，Linux 使用 `spawn` 启动独立 worker。全量 CIFAR-10 的数据集会传给每个 worker，启用前需考虑额外内存和启动开销。GPU 仍由各入口的 `--set_gpu` 独立指定。
 
 ## 产物和检查
 
@@ -150,7 +158,7 @@ python -u <NPC_ROOT>/main_npc.py --dataset CIFAR10 --noise_type sym --noisy_rati
 ## 本地代码改动
 
 - `train_classifier.py`、`main_prior.py`、`main_npc.py` 增加可选的分类器 epoch 和 batch size 参数，以相同目录命名贯穿三个入口。
-- `library/util/dataloader.py` 增加 `NPC_NUM_WORKERS`，默认仍为 8。
+- `library/util/dataloader.py` 支持 `NPC_NUM_WORKERS`。Linux 默认 0，其他平台默认 8。
 - `main_npc.py`、`evaluate.py` 增加逐样本 `.npz` 导出，沿用官方计算出的校正概率与标签。
 - `repro/smoke.py` 封装离线子集准备、官方命令及产物检查。模型、损失函数、优化器和标签校正公式均使用官方实现。
 

@@ -4,6 +4,7 @@ import numpy as np
 from library.network import *
 import library.lib_causalnl.models as models
 from library.util.dataloader import load_dataset
+from library.util.progress import progress
 
 # From classifier to autoencoder
 # Get P(y^|x) and P(x|y^,y)
@@ -49,7 +50,7 @@ class Acc_calculator:
         accuracy = 0
         predictions_path = getattr(self.args, 'predictions_path', None)
         predictions = []
-        for indices, images, classes, _ in self.testloader:
+        for indices, images, classes, _ in progress(self.testloader, 'NPC test correction'):
             batch_size = images.shape[0]
             images = images.to(self.device)
             # classifier side ==> P(y^|x)

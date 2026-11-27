@@ -2,6 +2,7 @@ from torch.utils.data import Dataset, DataLoader
 import torchvision.transforms as transforms
 import random
 import os
+import sys
 from PIL import Image
 import pickle
 import numpy as np
@@ -295,7 +296,13 @@ class load_dataset():
     def __init__(self,filename,batch_size, dir='data/'):
         self.filename = filename
         self.batch_size = batch_size
-        self.num_workers = int(os.environ.get('NPC_NUM_WORKERS', '8'))
+        linux = sys.platform.startswith('linux')
+        default_workers = '0' if linux else '8'
+        self.num_workers = int(os.environ.get('NPC_NUM_WORKERS', default_workers))
+        self.worker_options = {'num_workers': self.num_workers}
+        if linux and self.num_workers > 0:
+            # Start a fresh process instead of inheriting PyTorch's CPU thread pool.
+            self.worker_options['multiprocessing_context'] = 'spawn'
         self.dir = dir
 
     def train_test(self): # train/test
@@ -310,8 +317,8 @@ class load_dataset():
             self.data_test = clothing_dataset('Test', root=self.dir, validation=False)
 
         dataloaders = {}
-        dataloaders['train'] = DataLoader(self.data_train, batch_size=self.batch_size, shuffle=True, pin_memory=True, num_workers=self.num_workers)
-        dataloaders['test'] = DataLoader(self.data_test, batch_size=self.batch_size, shuffle=False, num_workers=self.num_workers)
+        dataloaders['train'] = DataLoader(self.data_train, batch_size=self.batch_size, shuffle=True, pin_memory=True, **self.worker_options)
+        dataloaders['test'] = DataLoader(self.data_test, batch_size=self.batch_size, shuffle=False, **self.worker_options)
 
         return dataloaders, len(self.data_train), len(self.data_test)
 
@@ -331,9 +338,9 @@ class load_dataset():
             self.data_test = clothing_dataset('Test', root=self.dir, validation=validation)
 
         dataloaders = {}
-        dataloaders['train'] = DataLoader(self.data_train, batch_size=self.batch_size, shuffle=True, pin_memory=True, num_workers=self.num_workers)
-        dataloaders['valid'] = DataLoader(self.data_val, batch_size=self.batch_size, shuffle=True, pin_memory=True, num_workers=self.num_workers)
-        dataloaders['test'] = DataLoader(self.data_test, batch_size=self.batch_size, shuffle=False, num_workers=self.num_workers)
+        dataloaders['train'] = DataLoader(self.data_train, batch_size=self.batch_size, shuffle=True, pin_memory=True, **self.worker_options)
+        dataloaders['valid'] = DataLoader(self.data_val, batch_size=self.batch_size, shuffle=True, pin_memory=True, **self.worker_options)
+        dataloaders['test'] = DataLoader(self.data_test, batch_size=self.batch_size, shuffle=False, **self.worker_options)
 
         return dataloaders, len(self.data_train), len(self.data_val), len(self.data_test)
 
@@ -356,10 +363,10 @@ class load_dataset():
             self.data_test = clothing_dataset('Test', root=self.dir, validation=validation)
 
         dataloaders = {}
-        dataloaders['meta'] = DataIterator(DataLoader(self.data_meta, batch_size=self.batch_size, shuffle=True, pin_memory=True, num_workers=self.num_workers))
-        dataloaders['train'] = DataLoader(self.data_train, batch_size=self.batch_size, shuffle=True, pin_memory=True, num_workers=self.num_workers)
-        dataloaders['valid'] = DataLoader(self.data_val, batch_size=self.batch_size, shuffle=True, pin_memory=True, num_workers=self.num_workers)
-        dataloaders['test'] = DataLoader(self.data_test, batch_size=self.batch_size, shuffle=False, num_workers=self.num_workers)
+        dataloaders['meta'] = DataIterator(DataLoader(self.data_meta, batch_size=self.batch_size, shuffle=True, pin_memory=True, **self.worker_options))
+        dataloaders['train'] = DataLoader(self.data_train, batch_size=self.batch_size, shuffle=True, pin_memory=True, **self.worker_options)
+        dataloaders['valid'] = DataLoader(self.data_val, batch_size=self.batch_size, shuffle=True, pin_memory=True, **self.worker_options)
+        dataloaders['test'] = DataLoader(self.data_test, batch_size=self.batch_size, shuffle=False, **self.worker_options)
 
         return dataloaders, len(self.data_meta), len(self.data_train), len(self.data_val), len(self.data_test)
 

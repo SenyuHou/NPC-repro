@@ -3,7 +3,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import csv
 import random
-from tqdm import tqdm
 import pickle
 
 import torch
@@ -14,6 +13,7 @@ from scipy import stats
 from sklearn.manifold import TSNE
 
 from dataloader import load_dataset
+from library.util.progress import progress
 
 def plot_(dir, list, name):
     with open(dir + name +'.csv', 'w', newline='') as f:
@@ -24,7 +24,7 @@ def plot_(dir, list, name):
 
 def from_model_to_dict(data_path, loader, length, device, net):
     labelarray = np.int64(np.zeros(length))
-    for index, images, classes, _ in loader:
+    for index, images, classes, _ in progress(loader, 'Save classifier predictions'):
         images = images.to(device)
         if 'causalNL' in data_path:
             _, _, _, _, _, outputs, _ = net(images)

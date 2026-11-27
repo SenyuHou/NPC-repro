@@ -8,6 +8,7 @@ import numpy as np
 import pickle
 
 from sklearn.neighbors import KNeighborsClassifier
+from library.util.progress import progress
 
 class KNN_tester:
     def __init__(self, args):
@@ -61,7 +62,7 @@ class KNN_tester:
         # knn mode on
         neigh = KNeighborsClassifier(n_neighbors=10, weights='distance')
         embeddings, class_confi = [], []
-        for idx, images, _, _ in self.trainloader:
+        for idx, images, _, _ in progress(self.trainloader, 'KNN reference features'):
             tmp_dict = {}
             images = images.to(self.device)
             labels = self.y_hat[idx]
@@ -89,7 +90,7 @@ class KNN_tester:
 
         # 2. predict class of test dataset
         acc = 0
-        for index, images, classes, _ in self.testloader:
+        for index, images, classes, _ in progress(self.testloader, 'KNN test embeddings'):
             images = images.to(self.device)
             if self.args.class_method == 'causalNL':
                 _, _, _, _, mu, _, _ = self.net(images)

@@ -11,6 +11,7 @@ import os
 
 from util.dataloader import load_dataset
 from util.utils import plot_, save_data
+from library.util.progress import progress
 
 class DualT:
     def __init__(self, args):
@@ -40,7 +41,7 @@ class DualT:
     def update_pre_model(self):
         self.net.train()
         epoch_loss, epoch_class_accuracy, epoch_label_accuracy = 0, 0, 0
-        for index, images, classes, labels in self.trainloader:
+        for index, images, classes, labels in progress(self.trainloader, 'Train'):
             images = images.to(self.device)
             labels = labels.to(self.device)
             _, outputs = self.net(images)
@@ -62,7 +63,7 @@ class DualT:
         # calculate test accuracy
         self.net.eval()
         epoch_class_accuracy = 0
-        for index, images, classes, _ in self.testloader:
+        for index, images, classes, _ in progress(self.testloader, 'Test'):
             images = images.to(self.device)
             classes = classes.to(self.device)
             _, outputs = self.net(images)
@@ -76,7 +77,7 @@ class DualT:
     def early_stop(self):
         self.net.eval()
         acc = 0
-        for _, images, _, labels in self.validloader:
+        for _, images, _, labels in progress(self.validloader, 'Validate'):
             images = images.to(self.device)
             _, outputs = self.net(images)
             _, model_label = torch.max(outputs, dim=1)
@@ -104,7 +105,7 @@ class DualT:
     def update_transition_matrix(self):
         self.transition_spade = torch.zeros(self.n_classes, self.n_classes)
         p = []
-        for idx, images, _, labels in self.trainloader:
+        for idx, images, _, labels in progress(self.trainloader, 'Train'):
             images = images.to(self.device)
             _, outputs = self.net(images)
             outputs = F.softmax(outputs, dim=1)
@@ -139,7 +140,7 @@ class DualT:
     def update_model(self):
         self.net.train()
         epoch_loss, epoch_class_accuracy, epoch_label_accuracy = 0, 0, 0
-        for index, images, classes, labels in self.trainloader:
+        for index, images, classes, labels in progress(self.trainloader, 'Train'):
             images = images.to(self.device)
             labels = labels.to(self.device)
             _, outputs = self.net(images)

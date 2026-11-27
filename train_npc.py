@@ -6,6 +6,7 @@ import os
 from library.network import *
 from library.util.dataloader import load_dataset
 from library.util.utils import plot_
+from library.util.progress import progress, progress_print
 
 class NPC:
     def __init__(self, args, grad_scaler):
@@ -67,7 +68,7 @@ class NPC:
         epoch_loss, epoch_recon, epoch_kl = 0, 0, 0
         batch = 0
 
-        for indexes, images, _, _ in self.trainloader:
+        for indexes, images, _, _ in progress(self.trainloader, 'CVAE train'):
             images = images.to(self.device)
             label_one_hot = torch.zeros(len(indexes), self.args.n_classes)
             label_one_hot = label_one_hot.scatter(1, self.y_hat[indexes].view(-1, 1), 1).to(self.device)
@@ -90,7 +91,7 @@ class NPC:
 
             batch+=1
             if batch%100==0:
-                print(batch, loss.item())
+                progress_print(batch, loss.item())
 
         time_elapse = time.time() - self.time
 

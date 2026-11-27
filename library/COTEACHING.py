@@ -11,6 +11,7 @@ import os
 
 from util.dataloader import load_dataset
 from util.utils import plot_, save_data
+from library.util.progress import progress
 
 class Coteaching:
     def __init__(self, args):
@@ -91,7 +92,7 @@ class Coteaching:
         self.adjust_learning_rate(self.optimizer1, epoch)
         self.adjust_learning_rate(self.optimizer2, epoch)
         epoch_loss, epoch_class_accuracy1, epoch_class_accuracy2, epoch_label_accuracy1, epoch_label_accuracy2 = 0, 0, 0, 0, 0
-        for index, images, classes, labels in self.trainloader:
+        for index, images, classes, labels in progress(self.trainloader, 'Co-teaching train'):
             images = images.to(self.device)
             labels = labels.to(self.device)
             _, outputs1 = self.net1(images)
@@ -127,7 +128,7 @@ class Coteaching:
         self.net1.eval()
         self.net2.eval()
         epoch_class_accuracy1, epoch_class_accuracy2 = 0, 0
-        for index, images, classes, _ in self.testloader:
+        for index, images, classes, _ in progress(self.testloader, 'Co-teaching test'):
             images = images.to(self.device)
             classes = classes.to(self.device)
             _, outputs1 = self.net1(images)

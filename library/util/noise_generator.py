@@ -2,20 +2,20 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 import random
-from tqdm import tqdm
 import pickle
 
 import torch
 from torch.utils.data import Dataset, DataLoader
 from math import inf
 from scipy import stats
+from library.util.progress import progress
 
 # for noise generation
 # Generate symmetric noise
 def generate_dict_sym(loader, Noise_ratio, data_dict,is_Train=True, n_class = 10):
     Noise_ratio *= 10/9 # For MNIST/FMNIST/CIFAR10, n_class==10
     if is_Train:
-        for i,(images, labels) in enumerate(tqdm(loader)):
+        for i,(images, labels) in enumerate(progress(loader, 'Prepare noisy dataset')):
             # 1. Choose train or valid
             if i<len(loader)*0.1:
                 assign = 'Val_'
@@ -41,7 +41,7 @@ def generate_dict_sym(loader, Noise_ratio, data_dict,is_Train=True, n_class = 10
     else: # test
         assign = 'Test_'
         mode = 'Clean'
-        for i, (images, labels) in enumerate(tqdm(loader)):
+        for i, (images, labels) in enumerate(progress(loader, 'Prepare noisy dataset')):
             if len(data_dict[assign + mode]) == 0:
                 data_dict[assign + mode]['image'] = images.numpy()
                 data_dict[assign + mode]['label'] = labels.numpy()
@@ -57,7 +57,7 @@ def generate_dict_sym(loader, Noise_ratio, data_dict,is_Train=True, n_class = 10
 # Generate asymmetric noise
 def generate_dict_asym(loader, Noise_ratio, data_dict, label_list, is_Train=True):
     if is_Train:
-        for i,(images, labels) in enumerate(tqdm(loader)):
+        for i,(images, labels) in enumerate(progress(loader, 'Prepare noisy dataset')):
             # 1. Choose train or valid
             if i < len(loader)*0.1:
                 assign = 'Val_'
@@ -83,7 +83,7 @@ def generate_dict_asym(loader, Noise_ratio, data_dict, label_list, is_Train=True
     else:  # test
         assign = 'Test_'
         mode = 'Clean'
-        for i, (images, labels) in enumerate(tqdm(loader)):
+        for i, (images, labels) in enumerate(progress(loader, 'Prepare noisy dataset')):
             if len(data_dict[assign + mode]) == 0:
                 data_dict[assign + mode]['image'] = images.numpy()
                 data_dict[assign + mode]['label'] = labels.numpy()
@@ -149,7 +149,7 @@ def generate_dict_idnx(loader, Noise_ratio, data_dict, feature_size, label_num, 
     W = torch.randn(label_num, feature_size, label_num)
 
     if is_Train:
-        for i,(images, labels) in enumerate(tqdm(loader)):
+        for i,(images, labels) in enumerate(progress(loader, 'Prepare noisy dataset')):
             # 1. Choose train or valid
             if i < len(loader)*0.1:
                 assign = 'Val_'
@@ -178,7 +178,7 @@ def generate_dict_idnx(loader, Noise_ratio, data_dict, feature_size, label_num, 
     else:  # test
         assign = 'Test_'
         mode = 'Clean'
-        for i, (images, labels) in enumerate(tqdm(loader)):
+        for i, (images, labels) in enumerate(progress(loader, 'Prepare noisy dataset')):
             if len(data_dict[assign + mode]) == 0:
                 data_dict[assign + mode]['image'] = images.numpy()
                 data_dict[assign + mode]['label'] = labels.numpy()

@@ -7,6 +7,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from library.network import *
 import library.lib_causalnl.models as models
 from library.util.dataloader import load_dataset
+from library.util.progress import progress
 
 class KNN_Prior:
     def __init__(self, args):
@@ -58,7 +59,7 @@ class KNN_Prior:
         # knn mode on
         neigh = KNeighborsClassifier(n_neighbors=10, weights='distance')
         embeddings, class_confi = [], []
-        for idx, images, _, _ in self.trainloader:
+        for idx, images, _, _ in progress(self.trainloader, 'KNN reference features'):
             tmp_dict = {}
             images = images.to(self.device)
             labels = self.y_hat[idx]
@@ -81,12 +82,13 @@ class KNN_Prior:
                 class_confi.append(i)
 
         class_confi = np.array(class_confi)
+        print('Fitting KNN reference features...', flush=True)
         neigh.fit(embeddings, class_confi)
         print('Time : ', time.time() - self.time)
 
         # 2. predict class of training dataset
         embeddings = np.zeros((self.len_train, self.emb_dim))
-        for index, images, _, _ in self.trainloader:
+        for index, images, _, _ in progress(self.trainloader, 'KNN training embeddings'):
             images = images.to(self.device)
             if self.args.class_method == 'causalNL':
                 _, _, _, _, mu, _, _ = self.net(images)
@@ -97,6 +99,7 @@ class KNN_Prior:
 
         # onehot
         dict = {}
+        print('Computing KNN class prior...', flush=True)
         model_output = neigh.predict(embeddings)
         dict['class'] = np.int64(model_output)
         with open(os.path.join(self.args.cls_dir, 'onehot_'+self.args.data_name), "wb") as f:
@@ -106,6 +109,7 @@ class KNN_Prior:
 
         # proba
         dict = {}
+        print('Computing KNN probability prior...', flush=True)
         model_output = neigh.predict_proba(embeddings)
         if model_output.shape[1] < self.n_classes:
             tmp = np.zeros((model_output.shape[0], self.n_classes))

@@ -12,6 +12,7 @@ import os
 
 from util.dataloader import load_dataset
 from util.utils import plot_, save_data
+from library.util.progress import progress
 
 class TVR:
     def __init__(self, args):
@@ -46,7 +47,7 @@ class TVR:
     def update_model(self):
         self.net.train()
         epoch_loss, epoch_class_accuracy, epoch_label_accuracy = 0, 0, 0
-        for index, images, classes, labels in self.trainloader:
+        for index, images, classes, labels in progress(self.trainloader, 'Train'):
             images = images.to(self.device)
             labels = labels.to(self.device)
             _, outputs = self.net(images)
@@ -70,7 +71,7 @@ class TVR:
         # calculate test accuracy
         self.net.eval()
         epoch_class_accuracy = 0
-        for index, images, classes, _ in self.testloader:
+        for index, images, classes, _ in progress(self.testloader, 'Test'):
             images = images.to(self.device)
             classes = classes.to(self.device)
             _, outputs = self.net(images)
