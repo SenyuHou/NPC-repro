@@ -12,7 +12,6 @@ from math import inf
 from scipy import stats
 from sklearn.manifold import TSNE
 
-from dataloader import load_dataset
 from library.util.progress import progress
 
 def plot_(dir, list, name):

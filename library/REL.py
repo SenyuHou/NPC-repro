@@ -3,15 +3,15 @@
 # Official code: https://github.com/xiaoboxia/CDR
 #############################################################################
 
-from network import *
+from library.network import *
 
 import torch.optim as optim
 import numpy as np
 import time
 import os
 
-from util.dataloader import load_dataset
-from util.utils import plot_, save_data
+from library.util.dataloader import load_dataset
+from library.util.utils import plot_, save_data
 
 from torch.optim.lr_scheduler import MultiStepLR
 from library.util.progress import progress

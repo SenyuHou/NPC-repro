@@ -164,10 +164,9 @@ def main():
     print(f"Data {dataset_root} | run {run_dir} | GPU option {args.gpu}")
     prepare(dataset_root, run_dir)
     env = os.environ.copy()
-    env.update(PYTHONPATH=os.pathsep.join(map(str, (ROOT / "library", ROOT / "library/util"))),
-               NPC_NUM_WORKERS="0", PYTHONUTF8="1", MPLBACKEND="Agg", OMP_NUM_THREADS="2",
+    env.update(NPC_NUM_WORKERS="0", PYTHONUTF8="1", MPLBACKEND="Agg", OMP_NUM_THREADS="2",
                MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2")
-    for name in ("PYTHONPATH", "NPC_NUM_WORKERS", "PYTHONUTF8", "MPLBACKEND", "OMP_NUM_THREADS",
+    for name in ("NPC_NUM_WORKERS", "PYTHONUTF8", "MPLBACKEND", "OMP_NUM_THREADS",
                  "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         print(f"{name}={env[name]}")
     common = ["--dataset", "CIFAR10", "--noise_type", "sym", "--noisy_ratio", "0.2",

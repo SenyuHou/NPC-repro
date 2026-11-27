@@ -3,7 +3,7 @@
 # Official code: https://github.com/microsoft/MLC
 #############################################################################
 
-from network import *
+from library.network import *
 
 import torch.optim as optim
 import numpy as np
@@ -11,8 +11,8 @@ import pickle
 import time
 import os
 
-from util.dataloader import load_dataset
-from util.utils import plot_, save_data
+from library.util.dataloader import load_dataset
+from library.util.utils import plot_, save_data
 from library.util.progress import progress
 
 class DummyScheduler(optim.lr_scheduler._LRScheduler):

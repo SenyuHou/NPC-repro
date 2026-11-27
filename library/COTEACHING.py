@@ -2,15 +2,15 @@
 # Original paper: Co-teaching: Robust Training of Deep Neural Networks with Extremely Noisy Labels (NIPS 18) https://proceedings.neurips.cc/paper/2018/file/a19744e268754fb0148b017647355b7b-Paper.pdf
 # Official code: https://github.com/bhanML/Co-teaching
 #############################################################################
-from network import *
+from library.network import *
 
 import torch.optim as optim
 import numpy as np
 import time
 import os
 
-from util.dataloader import load_dataset
-from util.utils import plot_, save_data
+from library.util.dataloader import load_dataset
+from library.util.utils import plot_, save_data
 from library.util.progress import progress
 
 class Coteaching:

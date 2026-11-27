@@ -1,14 +1,14 @@
-from network import *
+from library.network import *
 
 import torch.optim as optim
 import numpy as np
 import pickle
 import time
 import os
-import lib_causalnl.models as models
+import library.lib_causalnl.models as models
 
-from util.dataloader import load_dataset
-from util.utils import plot_, save_data
+from library.util.dataloader import load_dataset
+from library.util.utils import plot_, save_data
 from library.util.progress import progress
 
 class CausalNL_star:

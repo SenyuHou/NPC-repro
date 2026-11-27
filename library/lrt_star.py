@@ -1,4 +1,4 @@
-from network import *
+from library.network import *
 
 import torch.optim as optim
 import numpy as np
@@ -7,8 +7,8 @@ import time
 import os
 import math
 
-from util.dataloader import load_dataset
-from util.utils import plot_, save_data
+from library.util.dataloader import load_dataset
+from library.util.utils import plot_, save_data
 from library.util.progress import progress
 
 class LRT_star:

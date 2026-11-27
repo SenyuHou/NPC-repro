@@ -121,7 +121,7 @@ set -o pipefail
 python -u repro/smoke.py --dataset-root /path/to/DATASETS --run-dir repro/runs/cifar10-linux --gpu 0 2>&1 | tee cifar10-linux.log
 ```
 
-脚本准备 `data/CIFAR10_20.0_sym.pk` 并设置两个旧式模块搜索路径 `library`、`library/util`。该设置兼容项目中的 `from network`、`from util` 和 `from dataloader`。测试将 DataLoader worker 数设为 0，并限制 CPU 线程，避免 Windows 为小数据反复启动多个 worker。正式运行可沿用默认 epoch 和下文的 worker 配置。脚本在运行目录按顺序执行如下命令；`<NPC_ROOT>` 是代码根目录，`<GPU>` 是传入的 GPU 编号或 `-1`。
+脚本准备 `data/CIFAR10_20.0_sym.pk`。三个入口使用仓库内的包导入，从仓库根目录运行即可。测试将 DataLoader worker 数设为 0，并限制 CPU 线程，避免 Windows 为小数据反复启动多个 worker。正式运行可沿用默认 epoch 和下文的 worker 配置。脚本在运行目录按顺序执行如下命令；`<NPC_ROOT>` 是代码根目录，`<GPU>` 是传入的 GPU 编号或 `-1`。
 
 ```text
 python -u <NPC_ROOT>/train_classifier.py --dataset CIFAR10 --noise_type sym --noisy_ratio 0.2 --class_method no_stop --seed 0 --data_dir data/ --classifier_epochs 1 --batch_size 32 --set_gpu <GPU>

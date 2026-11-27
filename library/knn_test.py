@@ -1,6 +1,6 @@
-from network import *
-from util.dataloader import load_dataset
-import lib_causalnl.models as models
+from library.network import *
+from library.util.dataloader import load_dataset
+import library.lib_causalnl.models as models
 
 import time
 import os

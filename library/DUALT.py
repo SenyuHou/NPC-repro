@@ -2,15 +2,15 @@
 # Original paper: Dual T: Reducing Estimation Error for Transition Matrix in Label-noise Learning (NIPS 20) https://proceedings.neurips.cc/paper/2020/file/512c5cad6c37edb98ae91c8a76c3a291-Paper.pdf
 # Official code: https://github.com/a5507203/Dual-T
 #############################################################################
-from network import *
+from library.network import *
 
 import torch.optim as optim
 import numpy as np
 import time
 import os
 
-from util.dataloader import load_dataset
-from util.utils import plot_, save_data
+from library.util.dataloader import load_dataset
+from library.util.utils import plot_, save_data
 from library.util.progress import progress
 
 class DualT:

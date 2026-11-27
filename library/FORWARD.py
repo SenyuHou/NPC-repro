@@ -2,15 +2,15 @@
 # Original paper:Making Deep Neural Networks Robust to Label Noise: a Loss Correction Approach (CVPR 17) https://openaccess.thecvf.com/content_cvpr_2017/papers/Patrini_Making_Deep_Neural_CVPR_2017_paper.pdf
 # Official code: https://github.com/giorgiop/loss-correction
 #############################################################################
-from network import *
+from library.network import *
 
 import torch.optim as optim
 import numpy as np
 import time
 import os
 
-from util.dataloader import load_dataset
-from util.utils import plot_, save_data
+from library.util.dataloader import load_dataset
+from library.util.utils import plot_, save_data
 from library.util.progress import progress
 
 class Forward:

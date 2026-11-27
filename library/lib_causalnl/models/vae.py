@@ -3,7 +3,7 @@ import torch.utils.data
 from torch import nn, optim
 from torch.nn import functional as F
 from .encoders import *
-from network import *
+from library.network import *
 
 __all__ = ["VAE_CNN_MNIST", "VAE_CNN_CIFAR", "VAE_Resnet50Pre" ]
 

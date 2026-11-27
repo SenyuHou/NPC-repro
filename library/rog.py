@@ -10,9 +10,9 @@ import os
 import sklearn.covariance
 import scipy
 
-from network import *
-import lib_causalnl.models as models
-from util.dataloader import load_dataset
+from library.network import *
+import library.lib_causalnl.models as models
+from library.util.dataloader import load_dataset
 from library.util.progress import progress
 
 class ROG:
