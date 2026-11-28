@@ -27,15 +27,8 @@ class Coteaching:
         print('\n===> Training Start')
         self.device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 
-        if self.args.model == 'CNN_MNIST':
-            self.net1 = CNN_MNIST(self.n_classes, self.args.dropout)
-            self.net2 = CNN_MNIST(self.n_classes, self.args.dropout)
-        elif self.args.model == 'CNN_CIFAR':
-            self.net1 = CNN(self.n_classes, self.args.dropout)
-            self.net2 = CNN(self.n_classes, self.args.dropout)
-        elif self.args.model == 'Resnet50Pre':
-            self.net1 = ResNet50Pre(self.n_classes, self.args.dropout)
-            self.net2 = ResNet50Pre(self.n_classes, self.args.dropout)
+        self.net1 = build_classifier(self.args)
+        self.net2 = build_classifier(self.args)
 
         self.net1.to(self.device)
         self.net2.to(self.device)

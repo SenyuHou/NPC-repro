@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from library.backbone_options import add_backbone_option, select_backbone
 from library.COTEACHING import Coteaching
 from library.JOCOR import JoCor
 from library.util.utils import plot_, save_cls_text_configuration, save_data
@@ -17,6 +18,7 @@ METHODS = {"coteaching": Coteaching, "jocor": JoCor}
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
+    add_backbone_option(parser)
     parser.add_argument("--run-dir", type=Path, required=True,
                         help="new output directory; run main_prior.py and main_npc.py from here")
     parser.add_argument("--dataset", choices=("MNIST", "FMNIST", "CIFAR10"), default="CIFAR10")
@@ -49,6 +51,7 @@ def parse_args():
         parser.error(f"--run-dir must be new: {args.run_dir}")
 
     args.model = "CNN_CIFAR" if args.dataset == "CIFAR10" else "CNN_MNIST"
+    select_backbone(args, parser)
     args.dropout = 0.3
     args.n_classes = 10
     args.pre_epoch = 10

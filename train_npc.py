@@ -129,21 +129,27 @@ class NPC:
 
         # update feature extractor
         old_dict = torch.load(self.args.model_dir + 'classifier.pk')
-        change_dict = self.AE.state_dict()
-
-        if self.args.class_method == 'causalNL':
-            k_base_num = 10
+        if self.args.model in RESNET_MODELS:
+            prefix = 'backbone.'
+            backbone = {key[len(prefix):]: weight for key, weight in old_dict.items()
+                        if key.startswith(prefix)}
+            self.AE.FE.backbone.load_state_dict(backbone)
         else:
-            k_base_num = 0
-        k_add_num = 6
+            change_dict = self.AE.state_dict()
 
-        if 'CNN' in self.args.model:
-            old_dict = {'FE.' + k[k_base_num:]: v for k, v in old_dict.items() if self.key_name(k)}
-        elif 'Resnet50' in self.args.model:
-            old_dict = {'FE.' + k[k_base_num + k_add_num:]: v for k, v in old_dict.items() if self.key_name(k)}
+            if self.args.class_method == 'causalNL':
+                k_base_num = 10
+            else:
+                k_base_num = 0
+            k_add_num = 6
 
-        change_dict.update(old_dict)
-        self.AE.load_state_dict(change_dict)
+            if 'CNN' in self.args.model:
+                old_dict = {'FE.' + k[k_base_num:]: v for k, v in old_dict.items() if self.key_name(k)}
+            elif 'Resnet50' in self.args.model:
+                old_dict = {'FE.' + k[k_base_num + k_add_num:]: v for k, v in old_dict.items() if self.key_name(k)}
+
+            change_dict.update(old_dict)
+            self.AE.load_state_dict(change_dict)
 
         # train model using train dataset
         for epoch in range(self.args.total_iter):

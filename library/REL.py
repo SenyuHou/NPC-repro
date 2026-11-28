@@ -30,12 +30,7 @@ class REL:
         print('\n===> Training Start')
         self.device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 
-        if self.args.model == 'CNN_MNIST':
-            self.net = CNN_MNIST(self.n_classes, self.args.dropout)
-        elif self.args.model == 'CNN_CIFAR':
-            self.net = CNN(self.n_classes, self.args.dropout)
-        elif self.args.model == 'Resnet50Pre':
-            self.net = ResNet50Pre(self.n_classes, self.args.dropout)
+        self.net = build_classifier(self.args)
 
         self.net.to(self.device)
         self.criterion = nn.CrossEntropyLoss().to(self.device)  # mean
@@ -43,9 +38,9 @@ class REL:
 
     def adjust_learning_rate(self):
         self.clip = 1-self.args.noisy_ratio
-        if self.args.model == 'CNN_MNIST':
+        if self.args.dataset in ('MNIST', 'FMNIST'):
             self.scheduler = MultiStepLR(self.optimizer, milestones=[10, 20], gamma=0.1)
-        elif self.args.model in ['CNN_CIFAR', 'Resnet18']:
+        elif self.args.dataset == 'CIFAR10' or self.args.model == 'Resnet18':
             self.scheduler = MultiStepLR(self.optimizer, milestones=[40, 80], gamma=0.1)
 
         return

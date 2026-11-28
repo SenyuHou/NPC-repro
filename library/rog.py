@@ -32,19 +32,9 @@ class ROG:
         if self.args.class_method == 'causalNL':
             self.net = models.__dict__["VAE_" + self.args.model](z_dim=self.args.causalnl_z_dim, num_classes=self.args.n_classes)
         else:
-            if self.args.model == 'CNN_MNIST':
-                self.net = CNN_MNIST(self.n_classes, self.args.dropout)
-            elif self.args.model == 'CNN_CIFAR':
-                self.net = CNN(self.n_classes, self.args.dropout)
-            elif self.args.model == 'Resnet50Pre':
-                self.net = ResNet50Pre(self.n_classes, self.args.dropout)
+            self.net = build_classifier(self.args)
 
-        if self.args.model == 'CNN_MNIST':
-            self.emb_dim = 256
-        elif self.args.model == 'CNN_CIFAR':
-            self.emb_dim = 128
-        elif self.args.model == 'Resnet50Pre':
-            self.emb_dim = 2048
+        self.emb_dim = FEATURE_DIMS[self.args.model]
 
         self.net.load_state_dict(torch.load(self.args.model_dir +'classifier.pk'))
         self.net.to(self.device)
@@ -299,9 +289,9 @@ class ROG:
         test_val_data_list = [torch.zeros(self.len_val,self.emb_dim), torch.zeros(self.len_val,self.n_classes)]
         train_label_list,test_val_label_list = torch.zeros(self.len_train).long(), torch.zeros(self.len_val).long()
 
-        if self.args.model == 'CNN_MNIST':
+        if self.args.dataset in ('MNIST', 'FMNIST'):
             total_test_data, total_test_label = torch.zeros(self.len_test,1, 28,28), torch.zeros(self.len_test).long()
-        elif self.args.model == 'CNN_CIFAR':
+        elif self.args.dataset == 'CIFAR10':
             total_test_data, total_test_label = torch.zeros(self.len_test, 3, 32, 32), torch.zeros(self.len_test).long()
         else:
             total_test_data, total_test_label = torch.zeros(self.len_test, 3, 224, 224), torch.zeros(self.len_test).long()

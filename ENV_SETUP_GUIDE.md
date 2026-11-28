@@ -131,6 +131,12 @@ python -u <NPC_ROOT>/main_npc.py --dataset CIFAR10 --noise_type sym --noisy_rati
 
 `--data_dir` 的末尾 `/` 供官方数据加载器拼接文件名。三个入口的 `--classifier_epochs` 必须一致，检查点目录名含该值。官方 `main_npc.py` 在保存 CVAE 权重后重新载入分类器和 CVAE，并在同一进程执行测试校正。
 
+## 可选分类器骨干
+
+分类器（`train_classifier.py` 或 `train_classifier_best.py`）、`main_prior.py` 和 `main_npc.py` 都支持 `--backbone resnet18` 和 `--backbone resnet50`。同一次实验的三个阶段传相同的 `--backbone`。骨干名会进入检查点、KNN 和 NPC 的产物路径。省略参数时沿用各数据集原有的模型和路径。
+
+显式选择的 ResNet 从随机权重开始。对 CIFAR-10 使用 3×3、步长 1 的输入卷积，并去掉 stem 最大池化，直接读取原始分辨率的数据。分类头使用原配置的 dropout 概率。KNN 特征分别为 512 或 2048 维，CVAE 从所选分类器复制骨干权重，并保持原有损失和训练轮数配置。CausalNL 的 VAE 继续使用原有数据集骨干。
+
 ## 训练进度与 Linux DataLoader
 
 直接在交互终端运行三个训练入口时，tqdm 显示分类器训练、验证、测试、预测保存、KNN 特征提取、CVAE 训练和校正测试的批次进度。每次数据遍历结束后会清除进度条，原有的 epoch、损失和准确率继续按行输出。KNN 的单次 scikit-learn 调用期间显示阶段文字。

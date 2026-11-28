@@ -39,21 +39,12 @@ class MLC:
         print('\n===> Training Start')
         self.device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 
-        if self.args.model == 'CNN_MNIST':
-            self.net = CNN_MNIST(self.n_classes, self.args.dropout)
-            self.metanet = MetaNet(256, 64, 128, self.n_classes)
+        self.net = build_classifier(self.args)
+        self.metanet = MetaNet(FEATURE_DIMS[self.args.model], 64, 128, self.n_classes)
+        if self.args.dataset in ('MNIST', 'FMNIST', 'CIFAR10'):
             self.args.mlt_epoch = 120
-        elif self.args.model == 'CNN_CIFAR':
-            self.net = CNN(self.n_classes, self.args.dropout)
-            self.metanet = MetaNet(128, 64, 128, self.n_classes)
-            self.args.mlt_epoch = 120
-        elif self.args.model == 'Resnet50Pre':
-            self.net = ResNet50Pre(self.n_classes, self.args.dropout)
-            self.metanet = MetaNet(2048, 64, 128, self.n_classes)
-            if self.args.dataset == 'Food':
-                self.args.mlt_epoch = 60
-            else: # clothing
-                self.args.mlt_epoch = 10
+        else:
+            self.args.mlt_epoch = 60 if self.args.dataset == 'Food' else 10
 
         self.net.to(self.device)
         self.metanet.to(self.device)

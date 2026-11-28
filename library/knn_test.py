@@ -40,19 +40,9 @@ class KNN_tester:
         if self.args.class_method == 'causalNL':
             self.net = models.__dict__["VAE_" + self.args.model](z_dim=self.args.causalnl_z_dim, num_classes=self.args.n_classes)
         else:
-            if self.args.model == 'CNN_MNIST':
-                self.net = CNN_MNIST(self.n_classes, self.args.dropout)
-            elif self.args.model == 'CNN_CIFAR':
-                self.net = CNN(self.n_classes, self.args.dropout)
-            elif self.args.model == 'Resnet50Pre':
-                self.net = ResNet50Pre(self.n_classes, self.args.dropout)
+            self.net = build_classifier(self.args)
 
-        if self.args.model == 'CNN_MNIST':
-            self.emb_dim = 256
-        elif self.args.model == 'CNN_CIFAR':
-            self.emb_dim = 128
-        elif self.args.model == 'Resnet50Pre':
-            self.emb_dim = 2048
+        self.emb_dim = FEATURE_DIMS[self.args.model]
 
         self.net.load_state_dict(torch.load(self.args.model_dir +'classifier.pk'))
         self.net.to(self.device)

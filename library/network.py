@@ -3,6 +3,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.nn.init
+from torchvision.models import resnet18, resnet50
 
 ############################################################################################################
 # Convolutional NN
@@ -249,23 +250,55 @@ def ResNet50Pre(num_classes=10, dropout=0.0): # resnet 50 as pretrain true
     # clothing1m/food101n
     return classifier(num_classes, dropout)
 
+RESNET_MODELS = {'ResNet18': resnet18, 'ResNet50': resnet50}
+FEATURE_DIMS = {
+    'CNN_MNIST': 256, 'CNN_CIFAR': 128, 'Resnet50Pre': 2048,
+    'ResNet18': 512, 'ResNet50': 2048,
+}
+
+
+class ResNetClassifier(nn.Module):
+    def __init__(self, args):
+        super().__init__()
+        self.backbone = RESNET_MODELS[args.model](pretrained=False)
+        if args.dataset in ('MNIST', 'FMNIST', 'CIFAR10'):
+            channels = 3 if args.dataset == 'CIFAR10' else 1
+            # Keep spatial resolution for small images and avoid a 1x1 training map.
+            self.backbone.conv1 = nn.Conv2d(channels, 64, kernel_size=3,
+                                           stride=1, padding=1, bias=False)
+            nn.init.kaiming_normal_(self.backbone.conv1.weight, mode='fan_out',
+                                    nonlinearity='relu')
+            self.backbone.maxpool = nn.Identity()
+        features = self.backbone.fc.in_features
+        self.backbone.fc = nn.Identity()
+        self.dropout = nn.Dropout(args.dropout)
+        self.head = nn.Linear(features, args.n_classes)
+
+    def forward(self, x):
+        features = self.backbone(x)
+        return features, self.head(self.dropout(features))
+
+
+def build_classifier(args):
+    if args.model in RESNET_MODELS:
+        return ResNetClassifier(args)
+    legacy = {'CNN_MNIST': CNN_MNIST, 'CNN_CIFAR': CNN, 'Resnet50Pre': ResNet50Pre}
+    return legacy[args.model](args.n_classes, args.dropout)
+
+
 ############################################################################################################
 class CVAE(nn.Module):
     def __init__(self, args):
         super(CVAE, self).__init__()
         self.args = args
-        if self.args.model == 'CNN_MNIST':
-            self.FE = CNN_MNIST(args.n_classes, args.dropout)
-            self.encoder = nn.Linear(args.n_classes + args.n_classes, args.n_classes)
-            self.decoder = nn.Linear(args.n_classes + args.n_classes, args.n_classes)
-        elif self.args.model == 'CNN_CIFAR':
-            self.FE = CNN(args.n_classes, args.dropout)
-            self.encoder = nn.Linear(args.n_classes + args.n_classes, args.n_classes)
-            self.decoder = nn.Linear(args.n_classes + args.n_classes, args.n_classes)
-        elif self.args.model == 'Resnet50Pre':
+        if args.model == 'Resnet50Pre':
             self.FE = ResNetPre(Bottleneck, [3, 4, 6, 3], args.dropout)
-            self.encoder = nn.Linear(1000 + args.n_classes, args.n_classes)
-            self.decoder = nn.Linear(1000 + args.n_classes, args.n_classes)
+            conditional_dim = 1000
+        else:
+            self.FE = build_classifier(args)
+            conditional_dim = args.n_classes
+        self.encoder = nn.Linear(conditional_dim + args.n_classes, args.n_classes)
+        self.decoder = nn.Linear(conditional_dim + args.n_classes, args.n_classes)
 
         self.softplus = nn.Softplus(self.args.softplus_beta)
 

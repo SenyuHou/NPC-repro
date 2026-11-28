@@ -27,12 +27,7 @@ class Forward:
         print('\n===> Training Start')
         self.device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 
-        if self.args.model == 'CNN_MNIST':
-            self.net = CNN_MNIST(self.n_classes, self.args.dropout)
-        elif self.args.model == 'CNN_CIFAR':
-            self.net = CNN(self.n_classes, self.args.dropout)
-        elif self.args.model == 'Resnet50Pre':
-            self.net = ResNet50Pre(self.n_classes, self.args.dropout)
+        self.net = build_classifier(self.args)
 
         self.net.to(self.device)
         self.criterion = nn.CrossEntropyLoss().to(self.device)  # mean

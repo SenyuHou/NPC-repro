@@ -2,9 +2,11 @@ import argparse
 import os
 import numpy as np
 import torch
+from library.backbone_options import add_backbone_option, select_backbone
 
 ####################################################################################################################
 parser = argparse.ArgumentParser(description="main")
+add_backbone_option(parser)
 
 # data
 parser.add_argument('--dataset', type=str, default='MNIST', help = 'MNIST, FMNIST, CIFAR10, Clothing, Food')
@@ -98,6 +100,8 @@ if __name__ == '__main__':
     else: # Clothing
         args.pre_epoch = 1
         args.total_epochs = 10
+
+    select_backbone(args, parser)
 
     # directory
     if args.noise_type == 'clean':

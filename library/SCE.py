@@ -28,18 +28,9 @@ class SCE:
         print('\n===> Training Start')
         self.device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 
-        if self.args.model == 'CNN_MNIST':
-            self.net = CNN_MNIST(self.n_classes, self.args.dropout)
-            self.alpha = 0.01
-            self.beta = 1.0
-        elif self.args.model == 'CNN_CIFAR':
-            self.net = CNN(self.n_classes, self.args.dropout)
-            self.alpha = 0.1
-            self.beta = 1.0
-        elif self.args.model == 'Resnet50Pre':
-            self.net = ResNet50Pre(self.n_classes, self.args.dropout)
-            self.alpha = 0.1
-            self.beta = 1.0
+        self.net = build_classifier(self.args)
+        self.alpha = 0.01 if self.args.dataset in ('MNIST', 'FMNIST') else 0.1
+        self.beta = 1.0
 
         self.net.to(self.device)
         self.criterion = nn.CrossEntropyLoss().to(self.device)  # mean

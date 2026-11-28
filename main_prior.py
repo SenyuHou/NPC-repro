@@ -2,11 +2,13 @@ import argparse
 import os
 import numpy as np
 import torch
+from library.backbone_options import add_backbone_option, select_backbone
 
 from generate_prior import KNN_Prior
 
 ####################################################################################################################
 parser = argparse.ArgumentParser(description="main")
+add_backbone_option(parser)
 
 # data condition
 parser.add_argument('--dataset', type=str, default='MNIST', help = 'MNIST, FMNIST, CIFAR10, Food, Clothing')
@@ -55,6 +57,8 @@ if __name__ == '__main__':
 
     if args.class_method =='causalNL':
         args.dropout = 0.0
+
+    select_backbone(args, parser)
 
     # directory
     if args.noise_type == 'clean':
