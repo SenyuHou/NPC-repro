@@ -1,6 +1,6 @@
 """Shared CLI selection for classification, KNN and NPC."""
 
-RESNET_BACKBONES = {"resnet18": "ResNet18", "resnet50": "ResNet50"}
+RESNET_BACKBONES = {"resnet18": "ResNet18", "resnet34": "ResNet34", "resnet50": "ResNet50"}
 
 
 def add_backbone_option(parser):

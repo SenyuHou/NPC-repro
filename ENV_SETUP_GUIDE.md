@@ -133,9 +133,9 @@ python -u <NPC_ROOT>/main_npc.py --dataset CIFAR10 --noise_type sym --noisy_rati
 
 ## 可选分类器骨干
 
-分类器（`train_classifier.py` 或 `train_classifier_best.py`）、`main_prior.py` 和 `main_npc.py` 都支持 `--backbone resnet18` 和 `--backbone resnet50`。同一次实验的三个阶段传相同的 `--backbone`。骨干名会进入检查点、KNN 和 NPC 的产物路径。省略参数时沿用各数据集原有的模型和路径。
+分类器（`train_classifier.py` 或 `train_classifier_best.py`）、`main_prior.py` 和 `main_npc.py` 都支持 `--backbone resnet18`、`--backbone resnet34` 和 `--backbone resnet50`。同一次实验的三个阶段传相同的 `--backbone`。骨干名会进入检查点、KNN 和 NPC 的产物路径。省略参数时沿用各数据集原有的模型和路径。
 
-显式选择的 ResNet 从随机权重开始。对 CIFAR-10 使用 3×3、步长 1 的输入卷积，并去掉 stem 最大池化，直接读取原始分辨率的数据。分类头使用原配置的 dropout 概率。KNN 特征分别为 512 或 2048 维，CVAE 从所选分类器复制骨干权重，并保持原有损失和训练轮数配置。CausalNL 的 VAE 继续使用原有数据集骨干。
+显式选择的 ResNet 从随机权重开始。对 CIFAR-10 使用 3×3、步长 1 的输入卷积，并去掉 stem 最大池化，直接读取原始分辨率的数据。分类头使用原配置的 dropout 概率。ResNet-18 和 ResNet-34 的 KNN 特征为 512 维，ResNet-50 为 2048 维，CVAE 从所选分类器复制骨干权重，并保持原有损失和训练轮数配置。CausalNL 的 VAE 继续使用原有数据集骨干。
 
 ## 训练进度与 Linux DataLoader
 

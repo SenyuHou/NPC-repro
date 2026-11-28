@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.nn.init
-from torchvision.models import resnet18, resnet50
+from torchvision.models import resnet18, resnet34, resnet50
 
 ############################################################################################################
 # Convolutional NN
@@ -250,10 +250,10 @@ def ResNet50Pre(num_classes=10, dropout=0.0): # resnet 50 as pretrain true
     # clothing1m/food101n
     return classifier(num_classes, dropout)
 
-RESNET_MODELS = {'ResNet18': resnet18, 'ResNet50': resnet50}
+RESNET_MODELS = {'ResNet18': resnet18, 'ResNet34': resnet34, 'ResNet50': resnet50}
 FEATURE_DIMS = {
     'CNN_MNIST': 256, 'CNN_CIFAR': 128, 'Resnet50Pre': 2048,
-    'ResNet18': 512, 'ResNet50': 2048,
+    'ResNet18': 512, 'ResNet34': 512, 'ResNet50': 2048,
 }
 
 
